@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨部門協作會議｜決策請求</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+  :root{--ink:#1c1c1c;--ink-light:#555;--ink-mute:#999;--paper:#f4f4f7;--paper-warm:#eaeaf0;--rule:#d4d4de;--accent:#1a4870;--accent-bg:#edf2f8;--red:#c0391b;--white:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.75}
+  .header{background:var(--ink);padding:28px 40px 24px;position:relative;overflow:hidden}
+  .header::after{content:'決策';position:absolute;right:32px;top:50%;transform:translateY(-50%);font-family:'Noto Serif TC',serif;font-size:96px;font-weight:700;color:rgba(255,255,255,0.04);pointer-events:none;letter-spacing:-4px}
+  .header-badge{display:inline-block;background:var(--accent);color:white;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:10px;font-weight:700}
+  .header h1{font-family:'Noto Serif TC',serif;font-size:24px;color:white;font-weight:700}
+  .header .sub{color:#888;font-size:12px;margin-top:6px;letter-spacing:.04em}
+  .notice-bar{background:var(--accent-bg);border-left:3px solid var(--accent);padding:10px 40px;font-size:12px;color:var(--accent);font-weight:500}
+  .body{max-width:720px;margin:0 auto;padding:40px 24px 80px}
+  .section{margin-bottom:28px;background:var(--white);border:1px solid var(--rule);overflow:hidden}
+  .section-head{background:var(--paper-warm);border-bottom:1px solid var(--rule);padding:12px 24px;display:flex;align-items:center;gap:12px}
+  .section-num{width:24px;height:24px;background:var(--ink);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;flex-shrink:0}
+  .section-title{font-weight:700;font-size:14px}
+  .section-hint{margin-left:auto;font-size:11px;color:var(--ink-mute);font-style:italic}
+  .section-body{padding:24px}
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .label{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
+  .label-text{font-size:12px;font-weight:700;letter-spacing:.04em}
+  .label-req{color:var(--red);font-size:13px;line-height:1}
+  .label-tip{font-size:11px;color:var(--ink-mute);font-weight:400;font-style:italic}
+  input[type="text"],input[type="date"],input[type="email"],textarea,select{width:100%;border:1px solid var(--rule);padding:10px 13px;font-family:'Noto Sans TC',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);outline:none;transition:border-color .15s,background .15s;border-radius:0;appearance:none;-webkit-appearance:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--ink);background:white}
+  textarea{resize:vertical;min-height:80px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .options-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .option-card{border:1px solid var(--rule);overflow:hidden}
+  .option-header{background:var(--paper-warm);padding:8px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--rule)}
+  .option-letter{width:22px;height:22px;background:var(--ink);color:white;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:500}
+  .option-header input{border:none;background:transparent;padding:0;font-weight:700;font-size:13px;flex:1}
+  .option-header input:focus{background:transparent}
+  .option-body{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .option-body textarea{min-height:60px;font-size:12px;padding:8px;background:white}
+  .sub-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:4px}
+  .option-footer{padding:8px 12px;border-top:1px solid var(--rule);background:#fafafa}
+  .option-footer select{padding:6px 10px;font-size:12px;background:white}
+  .btn-add{margin-top:8px;width:100%;padding:8px;background:none;border:1px dashed var(--rule);color:var(--ink-mute);font-family:'Noto Sans TC',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+  .btn-add:hover{border-color:var(--ink);color:var(--ink);background:var(--paper-warm)}
+  .urgency-bar{background:#fff8e1;border:1px solid #ffe082;padding:12px 16px;font-size:12px;color:#7a5200;margin-top:12px;display:none}
+  .urgency-bar.show{display:block}
+  .divider{height:1px;background:var(--rule);margin:20px 0}
+  /* Recipients */
+  .recipients-section{background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--ink);margin-bottom:28px;overflow:hidden}
+  .recipients-head{background:var(--ink);padding:14px 24px;display:flex;align-items:center;gap:10px}
+  .recipients-head .r-icon{font-size:16px}
+  .recipients-head .r-title{font-weight:700;font-size:14px;color:white}
+  .recipients-head .r-hint{margin-left:auto;font-size:11px;color:#aaa}
+  .recipients-body{padding:24px}
+  .email-row{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:start;margin-bottom:14px}
+  .email-row:last-child{margin-bottom:0}
+  .email-role{font-size:12px;font-weight:700;color:var(--ink);padding-top:11px}
+  .email-role .role-sub{font-size:11px;font-weight:400;color:var(--ink-mute);margin-top:2px}
+  .extra-recipients-list{display:flex;flex-direction:column;gap:8px}
+  .extra-row{display:grid;grid-template-columns:1fr 2fr 32px;gap:8px;align-items:center}
+  .remove-btn{width:32px;height:38px;background:none;border:1px solid var(--rule);color:var(--ink-mute);cursor:pointer;font-size:16px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+  .remove-btn:hover{border-color:var(--red);color:var(--red)}
+  .add-recipient-btn{margin-top:10px;padding:7px 14px;background:none;border:1px dashed var(--rule);color:var(--ink-mute);font-family:'Noto Sans TC',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+  .add-recipient-btn:hover{border-color:var(--ink);color:var(--ink)}
+  /* Submit */
+  .submit-bar{position:sticky;bottom:0;background:white;border-top:1px solid var(--rule);padding:16px 24px;display:flex;gap:12px;align-items:center;box-shadow:0 -4px 24px rgba(0,0,0,.06);max-width:720px;margin:0 auto}
+  .btn-submit{padding:12px 32px;background:var(--ink);color:white;border:none;font-family:'Noto Sans TC',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.05em;flex-shrink:0}
+  .btn-submit:hover{background:#333}
+  .btn-submit:disabled{background:#999;cursor:not-allowed}
+  .btn-reset{padding:12px 20px;background:none;color:var(--ink-mute);border:1px solid var(--rule);font-family:'Noto Sans TC',sans-serif;font-size:13px;cursor:pointer}
+  .btn-reset:hover{color:var(--ink);border-color:var(--ink)}
+  .submit-note{font-size:11px;color:var(--ink-mute);line-height:1.5;margin-left:auto}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(28,28,28,.85);z-index:200;align-items:center;justify-content:center}
+  .overlay.show{display:flex}
+  .overlay-box{background:white;padding:48px 40px;text-align:center;max-width:380px;width:90%}
+  .overlay-icon{font-size:48px;margin-bottom:16px}
+  .overlay-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:8px}
+  .overlay-sub{font-size:13px;color:var(--ink-light);line-height:1.7;white-space:pre-line}
+  .overlay-btn{margin-top:24px;padding:10px 28px;background:var(--ink);color:white;border:none;font-family:'Noto Sans TC',sans-serif;font-size:13px;cursor:pointer}
+  @media(max-width:600px){.grid-2{grid-template-columns:1fr}.options-grid{grid-template-columns:1fr}.option-body{grid-template-columns:1fr}.header{padding:20px 20px 18px}.header::after{display:none}.body{padding:24px 16px 100px}.section-body{padding:16px}.email-row{grid-template-columns:1fr}.extra-row{grid-template-columns:1fr 1fr 32px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">跨部門協作週會</div>
+  <h1>決策請求表</h1>
+  <div class="sub">請於會議前 48 小時（週日 18:00 前）完成填寫 · 請確保決策者已預先閱讀選項分析</div>
+</div>
+<div class="notice-bar">⚡ 此表單代表需要在會議當場做出決策。請清楚列出選項與利弊，讓決策者能在會前思考。</div>
+
+<div class="body">
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">1</div><div class="section-title">決策背景</div><div class="section-hint">* 為必填</div></div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field"><div class="label"><span class="label-text">決策標題</span><span class="label-req">*</span></div><input type="text" name="decision_title" placeholder="例：是否引進新 CRM 系統"></div>
+        <div class="field"><div class="label"><span class="label-text">提案部門 / 提案人</span><span class="label-req">*</span></div><input type="text" name="proposer" placeholder="例：業務部 / 李副理"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="label"><span class="label-text">決策截止日</span><span class="label-req">*</span></div>
+          <input type="date" name="deadline" id="deadline-input" onchange="checkUrgency(this)">
+          <div class="urgency-bar" id="urgency-bar">⚠ 截止日距離會議不足 7 天，請確保決策者已充分知悉。</div>
+        </div>
+        <div class="field"><div class="label"><span class="label-text">截止的原因</span><span class="label-req">*</span></div><input type="text" name="deadline_reason" placeholder="例：合約須於月底簽署，否則優惠取消"></div>
+      </div>
+      <div class="field"><div class="label"><span class="label-text">背景說明</span><span class="label-req">*</span><span class="label-tip">讓沒有背景的人也能理解這個決策</span></div><textarea name="background" placeholder="簡述為什麼需要這個決策、目前情況為何、相關數據或限制條件。"></textarea></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">2</div><div class="section-title">選項分析</div><div class="section-hint">建議列出 2–3 個選項，包含「不做」選項</div></div>
+    <div class="section-body">
+      <div class="options-grid" id="options-grid">
+        <div class="option-card">
+          <div class="option-header"><div class="option-letter">A</div><input type="text" name="opt_name[]" placeholder="選項名稱"></div>
+          <div class="option-body"><div><div class="sub-label">優點 / 支持理由</div><textarea name="opt_pro[]" placeholder="列出主要優點"></textarea></div><div><div class="sub-label">缺點 / 風險</div><textarea name="opt_con[]" placeholder="列出主要缺點或風險"></textarea></div></div>
+          <div class="option-footer"><div class="sub-label">提案方傾向</div><select name="opt_pref[]"><option value="">—</option><option value="recommend">⭐ 建議選此</option><option value="ok">可接受</option><option value="no">不建議</option></select></div>
+        </div>
+        <div class="option-card">
+          <div class="option-header"><div class="option-letter">B</div><input type="text" name="opt_name[]" placeholder="選項名稱"></div>
+          <div class="option-body"><div><div class="sub-label">優點 / 支持理由</div><textarea name="opt_pro[]" placeholder="列出主要優點"></textarea></div><div><div class="sub-label">缺點 / 風險</div><textarea name="opt_con[]" placeholder="列出主要缺點或風險"></textarea></div></div>
+          <div class="option-footer"><div class="sub-label">提案方傾向</div><select name="opt_pref[]"><option value="">—</option><option value="recommend">⭐ 建議選此</option><option value="ok">可接受</option><option value="no">不建議</option></select></div>
+        </div>
+        <div class="option-card">
+          <div class="option-header"><div class="option-letter">C</div><input type="text" name="opt_name[]" value="不做 / 維持現狀" placeholder="選項名稱"></div>
+          <div class="option-body"><div><div class="sub-label">優點 / 支持理由</div><textarea name="opt_pro[]" placeholder="維持現狀的理由"></textarea></div><div><div class="sub-label">缺點 / 風險</div><textarea name="opt_con[]" placeholder="不做的後果"></textarea></div></div>
+          <div class="option-footer"><div class="sub-label">提案方傾向</div><select name="opt_pref[]"><option value="">—</option><option value="recommend">⭐ 建議選此</option><option value="ok">可接受</option><option value="no">不建議</option></select></div>
+        </div>
+      </div>
+      <button type="button" class="btn-add" onclick="addOption()">＋ 新增選項</button>
+      <div class="field" style="margin-top:20px">
+        <div class="label"><span class="label-text">提案方建議的選項</span><span class="label-tip">並說明主要理由</span></div>
+        <textarea name="recommendation" placeholder="例：建議選擇 B，因為成本較低且可在一個月內完成，雖然功能比 A 少，但目前階段已足夠。" style="min-height:60px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">3</div><div class="section-title">備案與補充</div></div>
+    <div class="section-body">
+      <div class="field"><div class="label"><span class="label-text">若今天無法達成共識，建議的處理方式</span></div><textarea name="fallback" placeholder="例：授權由 PM 與業務總監在兩天內做出最終決定，並 email 通知相關部門。" style="min-height:60px"></textarea></div>
+      <div class="field"><div class="label"><span class="label-text">其他補充資料或限制條件</span></div><textarea name="notes" placeholder="附上任何有助於決策的背景資料、限制條件或已蒐集的數據。" style="min-height:60px"></textarea></div>
+    </div>
+  </div>
+
+  <!-- 收件人 -->
+  <div class="recipients-section">
+    <div class="recipients-head">
+      <span class="r-icon">📨</span>
+      <span class="r-title">送出後通知對象</span>
+      <span class="r-hint">系統自動寄送，無需 PM 轉寄</span>
+    </div>
+    <div class="recipients-body">
+      <div class="email-row">
+        <div class="email-role">填寫人 Email<div class="role-sub">必填，本人留存</div></div>
+        <input type="email" name="email_self" placeholder="你自己的 email" autocomplete="email">
+      </div>
+      <div class="email-row">
+        <div class="email-role">單位主管 Email<div class="role-sub">若填寫人非主管</div></div>
+        <input type="email" name="email_supervisor" placeholder="直屬主管的 email（若你本人即主管可留空）">
+      </div>
+      <div class="divider" style="margin:16px 0 12px"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:10px;color:var(--ink)">決策者 / 相關協作單位主管</div>
+      <div class="extra-recipients-list" id="extra-recipients">
+        <div class="extra-row">
+          <input type="text" placeholder="姓名 / 單位（備注用）">
+          <input type="email" placeholder="Email">
+          <button type="button" class="remove-btn" onclick="this.closest('.extra-row').remove()">×</button>
+        </div>
+        <div class="extra-row">
+          <input type="text" placeholder="姓名 / 單位（備注用）">
+          <input type="email" placeholder="Email">
+          <button type="button" class="remove-btn" onclick="this.closest('.extra-row').remove()">×</button>
+        </div>
+      </div>
+      <button type="button" class="add-recipient-btn" onclick="addRecipient()">＋ 新增收件人</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="submit-bar">
+  <button class="btn-submit" id="submit-btn" onclick="submitForm()">送出決策請求</button>
+  <button class="btn-reset" onclick="if(confirm('確定要清除所有填寫內容？')){document.querySelectorAll('input[type=text],input[type=date],input[type=email],textarea').forEach(el=>el.value='')}">清除重填</button>
+  <div class="submit-note">送出後所有收件人將自動收到通知<br>截止時間：每週日 18:00</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-icon">⚡</div>
+    <div class="overlay-title">決策請求已送出</div>
+    <div class="overlay-sub" id="overlay-sub">所有收件人已收到通知。</div>
+    <button class="overlay-btn" onclick="document.getElementById('overlay').classList.remove('show')">關閉</button>
+  </div>
+</div>
+
+<script>
+(function(){emailjs.init({publicKey:'3I2s7sdN5U9y-y3A8'})})();
+
+const optionLetters=['A','B','C','D','E','F'];
+let optionCount=3;
+
+function addOption(){
+  if(optionCount>=6){alert('最多 6 個選項。');return}
+  const letter=optionLetters[optionCount++];
+  const grid=document.getElementById('options-grid');
+  const card=document.createElement('div');
+  card.className='option-card';
+  card.innerHTML='<div class="option-header"><div class="option-letter">'+letter+'</div><input type="text" name="opt_name[]" placeholder="選項名稱"></div><div class="option-body"><div><div class="sub-label">優點 / 支持理由</div><textarea name="opt_pro[]" placeholder="列出主要優點"></textarea></div><div><div class="sub-label">缺點 / 風險</div><textarea name="opt_con[]" placeholder="列出主要缺點或風險"></textarea></div></div><div class="option-footer"><div class="sub-label">提案方傾向</div><select name="opt_pref[]"><option value="">—</option><option value="recommend">⭐ 建議選此</option><option value="ok">可接受</option><option value="no">不建議</option></select></div>';
+  grid.appendChild(card);
+}
+
+function addRecipient(){
+  const list=document.getElementById('extra-recipients');
+  const row=document.createElement('div');
+  row.className='extra-row';
+  row.innerHTML='<input type="text" placeholder="姓名 / 單位（備注用）"><input type="email" placeholder="Email"><button type="button" class="remove-btn" onclick="this.closest(\'.extra-row\').remove()">×</button>';
+  list.appendChild(row);
+}
+
+function checkUrgency(input){
+  if(!input.value)return;
+  const diff=(new Date(input.value)-new Date())/(1000*60*60*24);
+  document.getElementById('urgency-bar').classList.toggle('show',diff<7);
+}
+
+function buildRecipientList(){
+  const list=[];
+  const self=document.querySelector('[name="email_self"]').value.trim();
+  const sup=document.querySelector('[name="email_supervisor"]').value.trim();
+  list.push({label:'PM',email:'wingchang@l-kk.tw'});
+  if(self) list.push({label:'填寫人',email:self});
+  if(sup)  list.push({label:'單位主管',email:sup});
+  document.querySelectorAll('#extra-recipients .extra-row').forEach(row=>{
+    const inputs=row.querySelectorAll('input');
+    const label=inputs[0]?.value.trim()||'';
+    const email=inputs[1]?.value.trim()||'';
+    if(email) list.push({label:label||email,email});
+  });
+  const seen=new Set();
+  return list.filter(r=>{if(seen.has(r.email))return false;seen.add(r.email);return true});
+}
+
+function submitForm(){
+  const required=['decision_title','proposer','deadline','deadline_reason','background'];
+  let missing=false;
+  required.forEach(name=>{
+    const el=document.querySelector('[name="'+name+'"]');
+    if(el&&!el.value.trim()){el.style.borderColor='#c0391b';missing=true}
+    else if(el) el.style.borderColor='';
+  });
+  const selfEl=document.querySelector('[name="email_self"]');
+  if(!selfEl.value.trim()){selfEl.style.borderColor='#c0391b';missing=true}else selfEl.style.borderColor='';
+  if(missing){alert('請填寫所有必填欄位（標有 * 號），以及填寫人 Email。');return}
+
+  const btn=document.getElementById('submit-btn');
+  btn.textContent='送出中…';btn.disabled=true;
+
+  const prefLabel={recommend:'⭐ 建議',ok:'可接受',no:'不建議','':'—'};
+  const optNames=[...document.querySelectorAll('[name="opt_name[]"]')].map(el=>el.value);
+  const optPros=[...document.querySelectorAll('[name="opt_pro[]"]')].map(el=>el.value);
+  const optCons=[...document.querySelectorAll('[name="opt_con[]"]')].map(el=>el.value);
+  const optPrefs=[...document.querySelectorAll('[name="opt_pref[]"]')].map(el=>el.value);
+  const optSummary=optNames.map((n,i)=>n?
+    '  【'+n+'】'+(prefLabel[optPrefs[i]]||'—')+'\n    優：'+(optPros[i]||'—')+'\n    缺：'+(optCons[i]||'—'):null
+  ).filter(Boolean).join('\n\n')||'  （未填寫）';
+
+  const title=document.querySelector('[name="decision_title"]').value;
+  const proposer=document.querySelector('[name="proposer"]').value;
+  const recipients=buildRecipientList();
+  const recipientNames=recipients.map(r=>r.label).join('、');
+
+  const body=
+'════════════════════════════\n'+
+'【決策請求】'+title+'\n'+
+'提案部門／提案人：'+proposer+'\n'+
+'決策截止日：'+document.querySelector('[name="deadline"]').value+'\n'+
+'截止原因：'+document.querySelector('[name="deadline_reason"]').value+'\n'+
+'════════════════════════════\n\n'+
+'【背景說明】\n'+document.querySelector('[name="background"]').value+'\n\n'+
+'【選項分析】\n'+optSummary+'\n\n'+
+'【提案方建議】\n'+(document.querySelector('[name="recommendation"]')?.value||'（未填寫）')+'\n\n'+
+'【若無法達成共識的備案】\n'+(document.querySelector('[name="fallback"]')?.value||'（未填寫）')+'\n\n'+
+'【其他補充資料】\n'+(document.querySelector('[name="notes"]')?.value||'（無）')+'\n\n'+
+'════════════════════════════\n'+
+'通知對象：'+recipientNames+'\n'+
+'此信由跨部門協作會議表單系統自動發送';
+
+  const sends=recipients.map(r=>
+    emailjs.send('service_72ldfcm','template_ie8foio',{
+      to_emails:r.email,
+      subject:'【決策請求】'+title+' — '+proposer,
+      body:body
+    })
+  );
+
+  Promise.all(sends)
+    .then(()=>{
+      document.getElementById('overlay-sub').textContent='已通知 '+recipients.length+' 位收件人：\n'+recipientNames;
+      document.getElementById('overlay').classList.add('show');
+    })
+    .catch(err=>{alert('寄送失敗，請確認網路或聯絡 PM。\n錯誤：'+JSON.stringify(err))})
+    .finally(()=>{btn.textContent='送出決策請求';btn.disabled=false});
+}
+</script>
+</body>
+</html>

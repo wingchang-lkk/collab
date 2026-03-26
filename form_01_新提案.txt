@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨部門協作會議｜新提案</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+  :root{--ink:#1c1c1c;--ink-light:#555;--ink-mute:#999;--paper:#f7f4f0;--paper-warm:#eeebe5;--rule:#ddd8d0;--accent:#c0391b;--accent-bg:#fdf0ec;--white:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.75}
+  .header{background:var(--ink);padding:28px 40px 24px;position:relative;overflow:hidden}
+  .header::after{content:'新提案';position:absolute;right:32px;top:50%;transform:translateY(-50%);font-family:'Noto Serif TC',serif;font-size:72px;font-weight:700;color:rgba(255,255,255,0.05);letter-spacing:-2px;pointer-events:none}
+  .header-badge{display:inline-block;background:var(--accent);color:white;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:10px;font-weight:700}
+  .header h1{font-family:'Noto Serif TC',serif;font-size:24px;color:white;font-weight:700;line-height:1.3}
+  .header .sub{color:#888;font-size:12px;margin-top:6px;letter-spacing:.04em}
+  .notice-bar{background:var(--accent-bg);border-left:3px solid var(--accent);padding:10px 40px;font-size:12px;color:var(--accent);font-weight:500}
+  .body{max-width:720px;margin:0 auto;padding:40px 24px 80px}
+  .section{margin-bottom:28px;background:var(--white);border:1px solid var(--rule);overflow:hidden}
+  .section-head{background:var(--paper-warm);border-bottom:1px solid var(--rule);padding:12px 24px;display:flex;align-items:center;gap:12px}
+  .section-num{width:24px;height:24px;background:var(--ink);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;flex-shrink:0}
+  .section-title{font-weight:700;font-size:14px}
+  .section-hint{margin-left:auto;font-size:11px;color:var(--ink-mute);font-style:italic}
+  .section-body{padding:24px}
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .label{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
+  .label-text{font-size:12px;font-weight:700;letter-spacing:.04em}
+  .label-req{color:var(--accent);font-size:13px;line-height:1}
+  .label-tip{font-size:11px;color:var(--ink-mute);font-weight:400;font-style:italic}
+  input[type="text"],input[type="date"],input[type="email"],textarea,select{width:100%;border:1px solid var(--rule);padding:10px 13px;font-family:'Noto Sans TC',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);outline:none;transition:border-color .15s,background .15s;border-radius:0;appearance:none;-webkit-appearance:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--ink);background:white}
+  textarea{resize:vertical;min-height:80px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .chip-group{display:flex;flex-wrap:wrap;gap:8px}
+  .chip input[type="radio"]{display:none}
+  .chip label{display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;font-size:13px;color:var(--ink-light);transition:all .15s;user-select:none}
+  .chip label:hover{border-color:var(--ink-light);color:var(--ink)}
+  .chip input[type="radio"]:checked+label{background:var(--ink);color:white;border-color:var(--ink)}
+  .dept-table{width:100%;border-collapse:collapse}
+  .dept-table th{background:var(--paper-warm);border:1px solid var(--rule);padding:8px 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);font-weight:500;text-align:left}
+  .dept-table td{border:1px solid var(--rule);padding:3px}
+  .dept-table td input,.dept-table td select{border:none;background:transparent;padding:8px 9px}
+  .dept-table td input:focus,.dept-table td select:focus{background:white}
+  .btn-add{margin-top:8px;width:100%;padding:8px;background:none;border:1px dashed var(--rule);color:var(--ink-mute);font-family:'Noto Sans TC',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+  .btn-add:hover{border-color:var(--ink);color:var(--ink);background:var(--paper-warm)}
+  .divider{height:1px;background:var(--rule);margin:20px 0}
+  /* Recipients */
+  .recipients-section{background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--ink);margin-bottom:28px;overflow:hidden}
+  .recipients-head{background:var(--ink);padding:14px 24px;display:flex;align-items:center;gap:10px}
+  .recipients-head .r-icon{font-size:16px}
+  .recipients-head .r-title{font-weight:700;font-size:14px;color:white}
+  .recipients-head .r-hint{margin-left:auto;font-size:11px;color:#aaa}
+  .recipients-body{padding:24px}
+  .email-row{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:start;margin-bottom:14px}
+  .email-row:last-child{margin-bottom:0}
+  .email-role{font-size:12px;font-weight:700;color:var(--ink);padding-top:11px}
+  .email-role .role-sub{font-size:11px;font-weight:400;color:var(--ink-mute);margin-top:2px}
+  .extra-recipients-list{display:flex;flex-direction:column;gap:8px}
+  .extra-row{display:grid;grid-template-columns:1fr 2fr 32px;gap:8px;align-items:center}
+  .remove-btn{width:32px;height:38px;background:none;border:1px solid var(--rule);color:var(--ink-mute);cursor:pointer;font-size:16px;transition:all .15s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .remove-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .add-recipient-btn{margin-top:10px;padding:7px 14px;background:none;border:1px dashed var(--rule);color:var(--ink-mute);font-family:'Noto Sans TC',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+  .add-recipient-btn:hover{border-color:var(--ink);color:var(--ink)}
+  /* Submit */
+  .submit-bar{position:sticky;bottom:0;background:white;border-top:1px solid var(--rule);padding:16px 24px;display:flex;gap:12px;align-items:center;box-shadow:0 -4px 24px rgba(0,0,0,.06);max-width:720px;margin:0 auto}
+  .btn-submit{padding:12px 32px;background:var(--ink);color:white;border:none;font-family:'Noto Sans TC',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.05em;transition:background .15s;flex-shrink:0}
+  .btn-submit:hover{background:#333}
+  .btn-submit:disabled{background:#999;cursor:not-allowed}
+  .btn-reset{padding:12px 20px;background:none;color:var(--ink-mute);border:1px solid var(--rule);font-family:'Noto Sans TC',sans-serif;font-size:13px;cursor:pointer;transition:all .15s}
+  .btn-reset:hover{color:var(--ink);border-color:var(--ink)}
+  .submit-note{font-size:11px;color:var(--ink-mute);line-height:1.5;margin-left:auto}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(28,28,28,.85);z-index:200;align-items:center;justify-content:center}
+  .overlay.show{display:flex}
+  .overlay-box{background:white;padding:48px 40px;text-align:center;max-width:380px;width:90%}
+  .overlay-icon{font-size:48px;margin-bottom:16px}
+  .overlay-title{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:8px}
+  .overlay-sub{font-size:13px;color:var(--ink-light);line-height:1.7;white-space:pre-line}
+  .overlay-btn{margin-top:24px;padding:10px 28px;background:var(--ink);color:white;border:none;font-family:'Noto Sans TC',sans-serif;font-size:13px;cursor:pointer}
+  @media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}.header{padding:20px 20px 18px}.header::after{display:none}.body{padding:24px 16px 100px}.section-body{padding:16px}.email-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">跨部門協作週會</div>
+  <h1>新提案申請表</h1>
+  <div class="sub">請於會議前 48 小時（週日 18:00 前）完成填寫</div>
+</div>
+<div class="notice-bar">⚠ 未完整填寫的表單將移至下週。送出後系統將自動通知所有填寫的收件人。</div>
+
+<div class="body">
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">1</div><div class="section-title">提案基本資訊</div><div class="section-hint">* 為必填</div></div>
+    <div class="section-body">
+      <div class="grid-2">
+        <div class="field"><div class="label"><span class="label-text">提案名稱</span><span class="label-req">*</span></div><input type="text" name="title" placeholder="例：建立客訴跨部門處理 SOP"></div>
+        <div class="field"><div class="label"><span class="label-text">提案日期</span><span class="label-req">*</span></div><input type="date" name="date"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><div class="label"><span class="label-text">提案部門</span><span class="label-req">*</span></div><input type="text" name="dept" placeholder="例：行銷部"></div>
+        <div class="field"><div class="label"><span class="label-text">提案人姓名 / 職稱</span><span class="label-req">*</span></div><input type="text" name="proposer" placeholder="例：王小明 / 行銷企劃"></div>
+      </div>
+      <div class="field"><div class="label"><span class="label-text">涉及部門</span><span class="label-req">*</span></div><input type="text" name="related_depts" placeholder="例：業務部、客服部、資訊部"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">2</div><div class="section-title">問題背景與目標</div></div>
+    <div class="section-body">
+      <div class="field"><div class="label"><span class="label-text">現況 / 問題描述</span><span class="label-req">*</span><span class="label-tip">盡量用具體數字說明</span></div><textarea name="situation" placeholder="例：每月平均 30 筆客訴找不到負責單位，處理時間 5 天，造成客戶流失。"></textarea></div>
+      <div class="field"><div class="label"><span class="label-text">提案目標</span><span class="label-req">*</span></div><textarea name="goal" placeholder="例：建立統一窗口，讓客訴處理時間縮短至 2 天內。"></textarea></div>
+      <div class="field"><div class="label"><span class="label-text">若不處理的後果</span><span class="label-tip">幫助評估優先序</span></div><textarea name="consequence" placeholder="例：持續造成客戶流失，估計每季影響約 50 萬營收。" style="min-height:60px"></textarea></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">3</div><div class="section-title">提案內容與需求</div></div>
+    <div class="section-body">
+      <div class="field"><div class="label"><span class="label-text">建議的解決方向</span><span class="label-req">*</span></div><textarea name="solution" placeholder="說明你建議怎麼做。不需要鉅細靡遺，但要足以讓其他部門理解方向。"></textarea></div>
+      <div class="field">
+        <div class="label"><span class="label-text">各部門協助需求</span><span class="label-req">*</span></div>
+        <table class="dept-table">
+          <thead><tr><th width="25%">部門</th><th width="42%">需要協助的事項</th><th width="18%">需要時間</th><th width="15%">必要性</th></tr></thead>
+          <tbody id="dept-tbody">
+            <tr><td><input type="text" name="dept_name[]" placeholder="部門名稱"></td><td><input type="text" name="dept_task[]" placeholder="具體需要做什麼"></td><td><input type="text" name="dept_time[]" placeholder="例：1 週"></td><td><select name="dept_priority[]"><option>必要</option><option>建議</option><option>可選</option></select></td></tr>
+            <tr><td><input type="text" name="dept_name[]" placeholder="部門名稱"></td><td><input type="text" name="dept_task[]" placeholder="具體需要做什麼"></td><td><input type="text" name="dept_time[]" placeholder="例：2 天"></td><td><select name="dept_priority[]"><option>必要</option><option>建議</option><option>可選</option></select></td></tr>
+          </tbody>
+        </table>
+        <button type="button" class="btn-add" onclick="addDeptRow()">＋ 新增部門</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-num">4</div><div class="section-title">時程與決策需求</div></div>
+    <div class="section-body">
+      <div class="grid-3">
+        <div class="field"><div class="label"><span class="label-text">期望啟動日</span><span class="label-req">*</span></div><input type="date" name="start_date"></div>
+        <div class="field"><div class="label"><span class="label-text">期望完成日</span></div><input type="date" name="end_date"></div>
+        <div class="field"><div class="label"><span class="label-text">時程限制原因</span></div><input type="text" name="deadline_reason" placeholder="例：Q2 業績目標"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <div class="label"><span class="label-text">本次會議希望獲得的結果</span><span class="label-req">*</span></div>
+        <div class="chip-group">
+          <div class="chip"><input type="radio" name="outcome" id="out-approve" value="立案同意"><label for="out-approve">✅ 立案同意</label></div>
+          <div class="chip"><input type="radio" name="outcome" id="out-feedback" value="收集意見"><label for="out-feedback">💬 收集各部門意見</label></div>
+          <div class="chip"><input type="radio" name="outcome" id="out-resource" value="確認資源"><label for="out-resource">🔍 確認各部門能否支援</label></div>
+          <div class="chip"><input type="radio" name="outcome" id="out-fyi" value="僅知會"><label for="out-fyi">📢 僅知會，無需行動</label></div>
+        </div>
+      </div>
+      <div class="field"><div class="label"><span class="label-text">其他補充說明</span><span class="label-tip">限制條件、預想問題</span></div><textarea name="notes" placeholder="任何有助於討論的資訊。" style="min-height:60px"></textarea></div>
+    </div>
+  </div>
+
+  <!-- 收件人 -->
+  <div class="recipients-section">
+    <div class="recipients-head">
+      <span class="r-icon">📨</span>
+      <span class="r-title">送出後通知對象</span>
+      <span class="r-hint">系統自動寄送，無需 PM 轉寄</span>
+    </div>
+    <div class="recipients-body">
+      <div class="email-row">
+        <div class="email-role">填寫人 Email<div class="role-sub">必填，本人留存</div></div>
+        <input type="email" name="email_self" placeholder="你自己的 email" autocomplete="email">
+      </div>
+      <div class="email-row">
+        <div class="email-role">單位主管 Email<div class="role-sub">若填寫人非主管</div></div>
+        <input type="email" name="email_supervisor" placeholder="直屬主管的 email（若你本人即主管可留空）">
+      </div>
+      <div class="divider" style="margin:16px 0 12px"></div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:10px;color:var(--ink)">相關協作單位主管 / 決策者</div>
+      <div class="extra-recipients-list" id="extra-recipients">
+        <div class="extra-row">
+          <input type="text" placeholder="姓名 / 單位（備注用）">
+          <input type="email" placeholder="Email">
+          <button type="button" class="remove-btn" onclick="this.closest('.extra-row').remove()">×</button>
+        </div>
+        <div class="extra-row">
+          <input type="text" placeholder="姓名 / 單位（備注用）">
+          <input type="email" placeholder="Email">
+          <button type="button" class="remove-btn" onclick="this.closest('.extra-row').remove()">×</button>
+        </div>
+      </div>
+      <button type="button" class="add-recipient-btn" onclick="addRecipient()">＋ 新增收件人</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="submit-bar">
+  <button class="btn-submit" id="submit-btn" onclick="submitForm()">送出提案</button>
+  <button class="btn-reset" onclick="if(confirm('確定要清除所有填寫內容？')){document.querySelectorAll('input:not([type=button]),textarea,select').forEach(el=>{if(el.type==='radio')el.checked=false;else el.value=''})}">清除重填</button>
+  <div class="submit-note">送出後所有收件人將自動收到通知<br>截止時間：每週日 18:00</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-icon">✅</div>
+    <div class="overlay-title">提案已送出</div>
+    <div class="overlay-sub" id="overlay-sub">所有收件人已收到通知。</div>
+    <button class="overlay-btn" onclick="document.getElementById('overlay').classList.remove('show')">關閉</button>
+  </div>
+</div>
+
+<script>
+(function(){emailjs.init({publicKey:'3I2s7sdN5U9y-y3A8'})})();
+
+function addDeptRow(){
+  const tbody=document.getElementById('dept-tbody');
+  const row=document.createElement('tr');
+  row.innerHTML='<td><input type="text" name="dept_name[]" placeholder="部門名稱"></td><td><input type="text" name="dept_task[]" placeholder="具體需要做什麼"></td><td><input type="text" name="dept_time[]" placeholder="例：1 週"></td><td><select name="dept_priority[]"><option>必要</option><option>建議</option><option>可選</option></select></td>';
+  tbody.appendChild(row);
+}
+
+function addRecipient(){
+  const list=document.getElementById('extra-recipients');
+  const row=document.createElement('div');
+  row.className='extra-row';
+  row.innerHTML='<input type="text" placeholder="姓名 / 單位（備注用）"><input type="email" placeholder="Email"><button type="button" class="remove-btn" onclick="this.closest(\'.extra-row\').remove()">×</button>';
+  list.appendChild(row);
+}
+
+function buildRecipientList(){
+  const list=[];
+  const self=document.querySelector('[name="email_self"]').value.trim();
+  const sup=document.querySelector('[name="email_supervisor"]').value.trim();
+  // PM 永遠收到
+  list.push({label:'PM（wingchang@l-kk.tw）',email:'wingchang@l-kk.tw'});
+  if(self) list.push({label:'填寫人',email:self});
+  if(sup)  list.push({label:'單位主管',email:sup});
+  document.querySelectorAll('#extra-recipients .extra-row').forEach(row=>{
+    const inputs=row.querySelectorAll('input');
+    const label=inputs[0]?.value.trim()||'';
+    const email=inputs[1]?.value.trim()||'';
+    if(email) list.push({label:label||email,email});
+  });
+  // 去重（以 email 為 key）
+  const seen=new Set();
+  return list.filter(r=>{if(seen.has(r.email))return false;seen.add(r.email);return true});
+}
+
+function submitForm(){
+  const required=['title','date','dept','proposer','related_depts','situation','goal','start_date'];
+  let missing=false;
+  required.forEach(name=>{
+    const el=document.querySelector('[name="'+name+'"]');
+    if(el&&!el.value.trim()){el.style.borderColor='#c0391b';missing=true}
+    else if(el) el.style.borderColor='';
+  });
+  const outcome=document.querySelector('[name="outcome"]:checked');
+  if(!outcome) missing=true;
+  const selfEl=document.querySelector('[name="email_self"]');
+  if(!selfEl.value.trim()){selfEl.style.borderColor='#c0391b';missing=true}
+  else selfEl.style.borderColor='';
+  if(missing){alert('請填寫所有必填欄位（標有 * 號），以及填寫人 Email。');return}
+
+  const btn=document.getElementById('submit-btn');
+  btn.textContent='送出中…';btn.disabled=true;
+
+  const deptNames=[...document.querySelectorAll('[name="dept_name[]"]')].map(el=>el.value).filter(Boolean);
+  const deptTasks=[...document.querySelectorAll('[name="dept_task[]"]')].map(el=>el.value);
+  const deptTimes=[...document.querySelectorAll('[name="dept_time[]"]')].map(el=>el.value);
+  const deptPrios=[...document.querySelectorAll('[name="dept_priority[]"]')].map(el=>el.value);
+  const deptSummary=deptNames.length
+    ? deptNames.map((n,i)=>'  • '+n+'：'+( deptTasks[i]||'—')+' （'+(deptTimes[i]||'—')+'，'+(deptPrios[i]||'—')+'）').join('\n')
+    : '  （未填寫）';
+
+  const title=document.querySelector('[name="title"]').value;
+  const dept=document.querySelector('[name="dept"]').value;
+  const recipients=buildRecipientList();
+  const recipientNames=recipients.map(r=>r.label).join('、');
+
+  const body=
+'════════════════════════════\n'+
+'【新提案】'+title+'\n'+
+'提案部門：'+dept+'　提案日期：'+document.querySelector('[name="date"]').value+'\n'+
+'提案人：'+document.querySelector('[name="proposer"]').value+'\n'+
+'涉及部門：'+document.querySelector('[name="related_depts"]').value+'\n'+
+'════════════════════════════\n\n'+
+'【現況 / 問題描述】\n'+document.querySelector('[name="situation"]').value+'\n\n'+
+'【提案目標】\n'+document.querySelector('[name="goal"]').value+'\n\n'+
+'【若不處理的後果】\n'+(document.querySelector('[name="consequence"]').value||'（未填寫）')+'\n\n'+
+'【建議的解決方向】\n'+document.querySelector('[name="solution"]').value+'\n\n'+
+'【各部門協助需求】\n'+deptSummary+'\n\n'+
+'【時程】\n'+
+'  期望啟動：'+document.querySelector('[name="start_date"]').value+'\n'+
+'  期望完成：'+(document.querySelector('[name="end_date"]').value||'—')+'\n'+
+'  時程限制：'+(document.querySelector('[name="deadline_reason"]').value||'—')+'\n\n'+
+'【本次會議期望結果】\n  '+outcome.value+'\n\n'+
+'【其他補充說明】\n'+(document.querySelector('[name="notes"]').value||'（無）')+'\n\n'+
+'════════════════════════════\n'+
+'通知對象：'+recipientNames+'\n'+
+'此信由跨部門協作會議表單系統自動發送';
+
+  const sends=recipients.map(r=>
+    emailjs.send('service_72ldfcm','template_ie8foio',{
+      to_emails: r.email,
+      subject: '【新提案】'+title+' — '+dept,
+      body: body
+    })
+  );
+
+  Promise.all(sends)
+    .then(()=>{
+      document.getElementById('overlay-sub').textContent='已通知 '+recipients.length+' 位收件人：\n'+recipientNames;
+      document.getElementById('overlay').classList.add('show');
+    })
+    .catch(err=>{
+      alert('寄送失敗，請確認網路或聯絡 PM。\n錯誤代碼：'+JSON.stringify(err));
+    })
+    .finally(()=>{btn.textContent='送出提案';btn.disabled=false});
+}
+</script>
+</body>
+</html>
